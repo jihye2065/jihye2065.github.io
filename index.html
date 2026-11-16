@@ -162,6 +162,17 @@
   a.note-link h3 { color: var(--text); }
   a.note-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+  /* 소개 링크 */
+  .links { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 14px; }
+  .links a {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none;
+    background: var(--accent-soft); border: 1px solid var(--line);
+    padding: 6px 12px; border-radius: 99px; transition: filter 0.2s, border-color 0.2s;
+  }
+  .links a:hover { border-color: var(--accent); filter: brightness(0.98); }
+  .links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
   /* 방명록 */
   .gb-form { display: grid; gap: 10px; padding: 16px; border-bottom: 1px solid var(--line); }
   .gb-form input, .gb-form textarea {
@@ -218,6 +229,10 @@
         <p style="font-size:16px; font-weight:700;">강지혜</p>
         <p style="font-size:14px; color:var(--muted); margin-top:4px;">국민대학교 경영정보학부 26학번</p>
         <p style="font-size:14px; color:var(--muted); margin-top:10px;">공부하고, 만들고, 기록하는 것들을 이 노트 한곳에 정리합니다.</p>
+        <div class="links">
+          <a href="mailto:jihye2065@kookmin.ac.kr">✉️ jihye2065@kookmin.ac.kr</a>
+          <a href="https://github.com/jihye2065" target="_blank" rel="noopener">🔗 GitHub</a>
+        </div>
       </div>
     </section>
 
