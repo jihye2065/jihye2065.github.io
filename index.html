@@ -50,14 +50,27 @@
 
   /* 헤더 */
   header {
-    padding: 56px 0 28px;
+    padding: 28px 0 20px;
   }
   .header-top {
-    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
   }
-  .title { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
-  .subtitle { color: var(--muted); margin-top: 8px; font-size: 15px; }
-  .date { color: var(--faint); font-size: 14px; margin-top: 2px; }
+  .eyebrow {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .hero { text-align: center; padding: 28px 0 20px; }
+  .avatar {
+    width: 84px; height: 84px; margin: 0 auto 18px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: linear-gradient(145deg, var(--accent), #8fb3ff);
+    color: #fff; font-size: 34px; font-weight: 800;
+    box-shadow: 0 8px 24px rgba(47, 109, 240, 0.3);
+  }
+  .hero-name { font-size: clamp(34px, 8vw, 46px); font-weight: 800; letter-spacing: -0.03em; }
+  .hero-role { color: var(--accent); font-weight: 600; font-size: 15px; margin-top: 8px; }
+  .hero-bio { color: var(--muted); font-size: 15px; margin-top: 16px; max-width: 30em; margin-left: auto; margin-right: auto; }
 
   .theme-toggle {
     flex-shrink: 0;
@@ -163,7 +176,8 @@
   a.note-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* 소개 링크 */
-  .links { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 14px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 18px; }
+  .hero .links { justify-content: center; }
   .links a {
     display: inline-flex; align-items: center; gap: 6px;
     font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none;
@@ -202,8 +216,6 @@
   footer { padding: 32px 0 48px; color: var(--faint); font-size: 13px; text-align: center; }
 
   @media (max-width: 560px) {
-    header { padding-top: 40px; }
-    .title { font-size: 25px; }
     .grid { grid-template-columns: 1fr; }
   }
 </style>
@@ -212,29 +224,22 @@
 <div class="wrap">
   <header>
     <div class="header-top">
-      <div>
-        <h1 class="title">작업 노트</h1>
-        <p class="subtitle">공부 · 프로젝트 · 아이디어 · 할 일을 한곳에.</p>
-        <p class="date" id="today"></p>
-      </div>
+      <span class="eyebrow">개인 홈페이지</span>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="다크모드 전환">🌙</button>
+    </div>
+    <div class="hero">
+      <div class="avatar" aria-hidden="true">강</div>
+      <h1 class="hero-name">강지혜</h1>
+      <p class="hero-role">국민대학교 경영정보학부 26학번</p>
+      <p class="hero-bio">공부하고, 만들고, 기록하는 것들을 한곳에 모아 둔 공간입니다.<br>작은 것을 직접 만들어 보고, 다음에 할 한 가지를 고릅니다.</p>
+      <div class="links">
+        <a href="mailto:jihye2065@kookmin.ac.kr">✉️ jihye2065@kookmin.ac.kr</a>
+        <a href="https://github.com/jihye2065" target="_blank" rel="noopener">🔗 GitHub</a>
+      </div>
     </div>
   </header>
 
   <main>
-    <!-- 소개 -->
-    <section aria-labelledby="about-h">
-      <div class="section-head"><h2 id="about-h">소개</h2></div>
-      <div class="card" style="padding: 20px;">
-        <p style="font-size:16px; font-weight:700;">강지혜</p>
-        <p style="font-size:14px; color:var(--muted); margin-top:4px;">국민대학교 경영정보학부 26학번</p>
-        <p style="font-size:14px; color:var(--muted); margin-top:10px;">공부하고, 만들고, 기록하는 것들을 이 노트 한곳에 정리합니다.</p>
-        <div class="links">
-          <a href="mailto:jihye2065@kookmin.ac.kr">✉️ jihye2065@kookmin.ac.kr</a>
-          <a href="https://github.com/jihye2065" target="_blank" rel="noopener">🔗 GitHub</a>
-        </div>
-      </div>
-    </section>
 
     <!-- 오늘 할 일 -->
     <section aria-labelledby="todo-h">
@@ -335,12 +340,6 @@
 
 <script>
   (function () {
-    // 날짜
-    var days = ["일","월","화","수","목","금","토"];
-    var d = new Date();
-    document.getElementById("today").textContent =
-      d.getFullYear() + "년 " + (d.getMonth()+1) + "월 " + d.getDate() + "일 (" + days[d.getDay()] + ")";
-
     // 테마
     var root = document.documentElement;
     var toggle = document.getElementById("themeToggle");
