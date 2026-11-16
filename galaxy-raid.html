@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="description" content="갤러그 스타일 슈팅 게임 — 갤럭시 레이드">
+<title>갤럭시 레이드</title>
+<style>
+  :root {
+    --bg: #0d1424;
+    --panel: #141d31;
+    --text: #e7edf8;
+    --muted: #8ea0c2;
+    --accent: #5b92ff;
+    --line: #253450;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100%;
+    overflow: hidden;
+    -webkit-user-select: none; user-select: none;
+    touch-action: none;
+  }
+  .top {
+    width: 100%; max-width: 480px; padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .top a { color: var(--muted); text-decoration: none; font-size: 14px; }
+  .top a:hover { color: var(--accent); }
+  .title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .hud {
+    width: 100%; max-width: 480px; padding: 0 16px 8px;
+    display: flex; justify-content: space-between; font-size: 13px; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .hud b { color: var(--text); font-weight: 700; }
+  .stage-wrap { position: relative; width: 100%; max-width: 480px; padding: 0 16px; }
+  canvas {
+    display: block; width: 100%; background: #080d1a;
+    border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .overlay {
+    position: absolute; inset: 0 16px; border-radius: 14px;
+    background: rgba(8,13,26,0.86);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; text-align: center; padding: 24px;
+  }
+  .overlay.hidden { display: none; }
+  .overlay h2 { font-size: 26px; font-weight: 800; }
+  .overlay p { color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 22em; }
+  .btn {
+    background: var(--accent); color: #06122e; border: none; cursor: pointer;
+    font-family: inherit; font-size: 15px; font-weight: 700;
+    padding: 11px 26px; border-radius: 10px;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .hint { color: var(--muted); font-size: 12px; }
+  .touch {
+    width: 100%; max-width: 480px; padding: 12px 16px 24px;
+    display: none; gap: 10px;
+  }
+  .touch.show { display: flex; }
+  .tbtn {
+    flex: 1; background: var(--panel); border: 1px solid var(--line); color: var(--text);
+    border-radius: 12px; padding: 18px 0; font-size: 20px; font-weight: 700; cursor: pointer;
+  }
+  .tbtn:active { background: var(--accent); color: #06122e; }
+  .tbtn.fire { flex: 1.4; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <span class="title">🚀 갤럭시 레이드</span>
+    <a href="index.html">← 작업 노트로</a>
+  </div>
+  <div class="hud">
+    <span>점수 <b id="score">0</b></span>
+    <span>스테이지 <b id="stage">1</b></span>
+    <span>최고 <b id="best">0</b></span>
+    <span>목숨 <b id="lives">3</b></span>
+  </div>
+  <div class="stage-wrap">
+    <canvas id="game" width="448" height="620"></canvas>
+    <div class="overlay" id="overlay">
+      <h2 id="ovTitle">갤럭시 레이드</h2>
+      <p id="ovText">편대로 내려오는 적을 쏘아 맞히고, 적의 총알을 피하세요.<br>스테이지가 오를수록 적이 빨라집니다.</p>
+      <button class="btn" id="startBtn">게임 시작</button>
+      <p class="hint">← → 이동 · 스페이스 발사 · P 일시정지</p>
+    </div>
+  </div>
+  <div class="touch" id="touch">
+    <button class="tbtn" id="leftBtn" aria-label="왼쪽">◀</button>
+    <button class="tbtn fire" id="fireBtn" aria-label="발사">발사</button>
+    <button class="tbtn" id="rightBtn" aria-label="오른쪽">▶</button>
+  </div>
+
+<script>
+(function () {
+  var canvas = document.getElementById("game");
+  var ctx = canvas.getContext("2d");
+  var W = canvas.width, H = canvas.height;
+
+  var scoreEl = document.getElementById("score");
+  var stageEl = document.getElementById("stage");
+  var bestEl = document.getElementById("best");
+  var livesEl = document.getElementById("lives");
+  var overlay = document.getElementById("overlay");
+  var ovTitle = document.getElementById("ovTitle");
+  var ovText = document.getElementById("ovText");
+  var startBtn = document.getElementById("startBtn");
+
+  var BEST_KEY = "galaxyraid.best";
+  var best = parseInt(localStorage.getItem(BEST_KEY) || "0", 10);
+  bestEl.textContent = best;
+
+  var state = "menu"; // menu | playing | paused | over
+  var keys = {};
+  var player, bullets, enemies, enemyBullets, stars, particles;
+  var score, stage, lives, spawnTimer, enemyDir, enemyStepDown, fireCooldown, boss;
+
+  function reset() {
+    player = { x: W/2 - 18, y: H - 54, w: 36, h: 22, speed: 5, cooldown: 0, invuln: 0 };
+    bullets = []; enemies = []; enemyBullets = []; particles = [];
+    score = 0; stage = 1; lives = 3;
+    enemyDir = 1; enemyStepDown = 0; fireCooldown = 0; boss = null;
+    stars = [];
+    for (var i = 0; i < 60; i++) stars.push({ x: Math.random()*W, y: Math.random()*H, s: Math.random()*2+0.4, v: Math.random()*1.2+0.3 });
+    updateHud();
+    buildStage();
+  }
+
+  function buildStage() {
+    enemies = []; enemyBullets = []; boss = null;
+    var isBoss = (stage % 4 === 0);
+    if (isBoss) {
+      boss = { x: W/2 - 50, y: 60, w: 100, h: 44, hp: 20 + stage*3, dir: 1, speed: 1.2 + stage*0.12, fire: 0, max: 20 + stage*3 };
+    } else {
+      var cols = 7, rows = Math.min(3 + Math.floor(stage/2), 5);
+      var ox = 40, oy = 56, gx = 52, gy = 42;
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
+          enemies.push({ x: ox + c*gx, y: oy + r*gy, w: 28, h: 20, alive: true, row: r });
+        }
+      }
+    }
+    enemyDir = 1;
+  }
+
+  function updateHud() {
+    scoreEl.textContent = score;
+    stageEl.textContent = stage;
+    livesEl.textContent = lives;
+    bestEl.textContent = best;
+  }
+
+  function startGame() {
+    reset();
+    state = "playing";
+    overlay.classList.add("hidden");
+  }
+
+  function gameOver() {
+    state = "over";
+    if (score > best) { best = score; localStorage.setItem(BEST_KEY, best); }
+    ovTitle.textContent = "게임 오버";
+    ovText.innerHTML = "점수 <b>" + score + "</b> · 스테이지 " + stage + "<br>최고 점수 " + best;
+    startBtn.textContent = "다시 하기";
+    overlay.classList.remove("hidden");
+    updateHud();
+  }
+
+  function burst(x, y, color, n) {
+    for (var i = 0; i < n; i++) {
+      particles.push({ x: x, y: y, vx: (Math.random()-0.5)*4, vy: (Math.random()-0.5)*4, life: 24, color: color });
+    }
+  }
+
+  function shoot() {
+    if (player.cooldown > 0) return;
+    bullets.push({ x: player.x + player.w/2 - 2, y: player.y, w: 4, h: 12, v: 9 });
+    player.cooldown = 12;
+  }
+
+  function hit(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function update() {
+    // 별 배경
+    for (var i = 0; i < stars.length; i++) {
+      stars[i].y += stars[i].v;
+      if (stars[i].y > H) { stars[i].y = 0; stars[i].x = Math.random()*W; }
+    }
+    if (state !== "playing") return;
+
+    // 플레이어 이동
+    if (keys.left) player.x -= player.speed;
+    if (keys.right) player.x += player.speed;
+    player.x = Math.max(6, Math.min(W - player.w - 6, player.x));
+    if (player.cooldown > 0) player.cooldown--;
+    if (player.invuln > 0) player.invuln--;
+    if (keys.fire) shoot();
+
+    // 내 총알
+    for (var i = bullets.length - 1; i >= 0; i--) {
+      bullets[i].y -= bullets[i].v;
+      if (bullets[i].y < -12) bullets.splice(i, 1);
+    }
+
+    if (boss) updateBoss(); else updateSwarm();
+
+    // 적 총알
+    for (var i = enemyBullets.length - 1; i >= 0; i--) {
+      var eb = enemyBullets[i];
+      eb.y += eb.v;
+      if (eb.y > H) { enemyBullets.splice(i, 1); continue; }
+      if (player.invuln <= 0 && hit(eb, player)) {
+        enemyBullets.splice(i, 1);
+        playerHit();
+      }
+    }
+
+    // 파티클
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var p = particles[i];
+      p.x += p.vx; p.y += p.vy; p.life--;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+  }
+
+  function updateSwarm() {
+    var alive = enemies.filter(function (e) { return e.alive; });
+    if (alive.length === 0) { stage++; buildStage(); updateHud(); return; }
+
+    var speed = 0.5 + stage*0.18 + (enemies.length - alive.length)*0.02;
+    var minX = Infinity, maxX = -Infinity, maxY = 0;
+    for (var i = 0; i < enemies.length; i++) {
+      var e = enemies[i]; if (!e.alive) continue;
+      if (e.x < minX) minX = e.x;
+      if (e.x + e.w > maxX) maxX = e.x + e.w;
+      if (e.y + e.h > maxY) maxY = e.y + e.h;
+    }
+    var stepDown = false;
+    if (maxX + enemyDir*speed > W - 6 || minX + enemyDir*speed < 6) { enemyDir *= -1; stepDown = true; }
+    for (var i = 0; i < enemies.length; i++) {
+      var e = enemies[i]; if (!e.alive) continue;
+      e.x += enemyDir*speed;
+      if (stepDown) e.y += 16;
+    }
+    if (maxY > player.y - 8) { playerHit(); for (var i=0;i<enemies.length;i++) enemies[i].y -= 40; }
+
+    // 적 발사
+    if (Math.random() < 0.012 + stage*0.004 && alive.length) {
+      var shooter = alive[Math.floor(Math.random()*alive.length)];
+      enemyBullets.push({ x: shooter.x + shooter.w/2 - 2, y: shooter.y + shooter.h, w: 4, h: 10, v: 3 + stage*0.3 });
+    }
+
+    // 내 총알 vs 적
+    for (var b = bullets.length - 1; b >= 0; b--) {
+      for (var i = 0; i < enemies.length; i++) {
+        var e = enemies[i];
+        if (e.alive && hit(bullets[b], e)) {
+          e.alive = false;
+          bullets.splice(b, 1);
+          score += 10 + stage;
+          burst(e.x + e.w/2, e.y + e.h/2, "#5b92ff", 8);
+          updateHud();
+          break;
+        }
+      }
+    }
+  }
+
+  function updateBoss() {
+    boss.x += boss.dir * boss.speed;
+    if (boss.x < 6 || boss.x + boss.w > W - 6) boss.dir *= -1;
+    boss.fire--;
+    if (boss.fire <= 0) {
+      boss.fire = Math.max(28 - stage, 10);
+      for (var k = -1; k <= 1; k++) {
+        enemyBullets.push({ x: boss.x + boss.w/2 - 2 + k*14, y: boss.y + boss.h, w: 4, h: 12, v: 3.4, vx: k*0.6 });
+      }
+    }
+    for (var b = bullets.length - 1; b >= 0; b--) {
+      if (hit(bullets[b], boss)) {
+        bullets.splice(b, 1);
+        boss.hp--;
+        burst(boss.x + boss.w/2, boss.y + boss.h/2, "#ff6b7b", 6);
+        score += 5;
+        updateHud();
+        if (boss.hp <= 0) {
+          burst(boss.x + boss.w/2, boss.y + boss.h/2, "#ffd166", 40);
+          score += 200;
+          stage++;
+          buildStage();
+          updateHud();
+          break;
+        }
+      }
+    }
+    // 보스 총알에 vx 반영
+    for (var i = 0; i < enemyBullets.length; i++) {
+      if (enemyBullets[i].vx) enemyBullets[i].x += enemyBullets[i].vx;
+    }
+  }
+
+  function playerHit() {
+    if (player.invuln > 0) return;
+    lives--;
+    player.invuln = 90;
+    burst(player.x + player.w/2, player.y + player.h/2, "#ff6b7b", 20);
+    updateHud();
+    if (lives <= 0) gameOver();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // 별
+    ctx.fillStyle = "#cdd8f0";
+    for (var i = 0; i < stars.length; i++) {
+      ctx.globalAlpha = 0.2 + stars[i].s/3;
+      ctx.fillRect(stars[i].x, stars[i].y, stars[i].s, stars[i].s);
+    }
+    ctx.globalAlpha = 1;
+
+    // 내 총알
+    ctx.fillStyle = "#9bc0ff";
+    bullets.forEach(function (b) { ctx.fillRect(b.x, b.y, b.w, b.h); });
+
+    // 적
+    if (boss) {
+      drawBoss();
+    } else {
+      for (var i = 0; i < enemies.length; i++) {
+        var e = enemies[i]; if (!e.alive) continue;
+        drawEnemy(e);
+      }
+    }
+
+    // 적 총알
+    ctx.fillStyle = "#ff7d8c";
+    enemyBullets.forEach(function (b) { ctx.fillRect(b.x, b.y, b.w, b.h); });
+
+    // 파티클
+    particles.forEach(function (p) {
+      ctx.globalAlpha = Math.max(0, p.life/24);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x, p.y, 3, 3);
+    });
+    ctx.globalAlpha = 1;
+
+    // 플레이어
+    if (state === "playing" || state === "paused") drawPlayer();
+
+    if (state === "paused") {
+      ctx.fillStyle = "rgba(8,13,26,0.6)";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#e7edf8";
+      ctx.font = "bold 22px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText("일시정지 (P)", W/2, H/2);
+      ctx.textAlign = "left";
+    }
+  }
+
+  function drawPlayer() {
+    if (player.invuln > 0 && Math.floor(player.invuln/5) % 2 === 0) return;
+    var x = player.x, y = player.y, w = player.w, h = player.h;
+    ctx.fillStyle = "#5b92ff";
+    ctx.beginPath();
+    ctx.moveTo(x + w/2, y);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x + w/2, y + h - 6);
+    ctx.lineTo(x, y + h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#cfe0ff";
+    ctx.fillRect(x + w/2 - 2, y + 4, 4, h - 8);
+  }
+
+  function drawEnemy(e) {
+    var colors = ["#8fb3ff", "#6ea0ff", "#5b92ff"];
+    ctx.fillStyle = colors[e.row % colors.length];
+    ctx.fillRect(e.x + 4, e.y + 4, e.w - 8, e.h - 8);
+    ctx.fillRect(e.x, e.y + e.h/2 - 2, e.w, 4);
+    ctx.fillStyle = "#06122e";
+    ctx.fillRect(e.x + 8, e.y + 8, 3, 3);
+    ctx.fillRect(e.x + e.w - 11, e.y + 8, 3, 3);
+  }
+
+  function drawBoss() {
+    var x = boss.x, y = boss.y, w = boss.w, h = boss.h;
+    ctx.fillStyle = "#ff6b7b";
+    ctx.fillRect(x, y + 6, w, h - 10);
+    ctx.fillRect(x + w/2 - 14, y, 28, h);
+    ctx.fillStyle = "#ffd166";
+    ctx.fillRect(x + 12, y + 14, 6, 6);
+    ctx.fillRect(x + w - 18, y + 14, 6, 6);
+    // hp 바
+    ctx.fillStyle = "#253450";
+    ctx.fillRect(x, y - 10, w, 5);
+    ctx.fillStyle = "#4fd6a0";
+    ctx.fillRect(x, y - 10, w * (boss.hp / boss.max), 5);
+  }
+
+  function loop() {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // 입력
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") keys.left = true;
+    if (e.key === "ArrowRight") keys.right = true;
+    if (e.key === " " || e.key === "Spacebar") { keys.fire = true; e.preventDefault(); }
+    if (e.key === "p" || e.key === "P") {
+      if (state === "playing") state = "paused";
+      else if (state === "paused") state = "playing";
+    }
+  });
+  document.addEventListener("keyup", function (e) {
+    if (e.key === "ArrowLeft") keys.left = false;
+    if (e.key === "ArrowRight") keys.right = false;
+    if (e.key === " " || e.key === "Spacebar") keys.fire = false;
+  });
+
+  startBtn.addEventListener("click", startGame);
+
+  // 터치 (모바일)
+  var touchBar = document.getElementById("touch");
+  if ("ontouchstart" in window || navigator.maxTouchPoints > 0) touchBar.classList.add("show");
+  function bindHold(id, on, off) {
+    var el = document.getElementById(id);
+    var start = function (e) { e.preventDefault(); on(); };
+    var end = function (e) { e.preventDefault(); off(); };
+    el.addEventListener("touchstart", start, { passive: false });
+    el.addEventListener("touchend", end, { passive: false });
+    el.addEventListener("mousedown", start);
+    el.addEventListener("mouseup", end);
+    el.addEventListener("mouseleave", end);
+  }
+  bindHold("leftBtn", function () { keys.left = true; }, function () { keys.left = false; });
+  bindHold("rightBtn", function () { keys.right = true; }, function () { keys.right = false; });
+  bindHold("fireBtn", function () { keys.fire = true; }, function () { keys.fire = false; });
+
+  reset();
+  state = "menu";
+  loop();
+})();
+</script>
+</body>
+</html>

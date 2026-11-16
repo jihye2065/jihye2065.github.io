@@ -1,200 +1,490 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="요즘 만들고 있는 작업을 빠르게 찾아보는 작업 노트 페이지">
-<title>강지혜의 작업 노트</title>
+<meta name="description" content="공부, 프로젝트, 아이디어, 할 일을 한곳에서 관리하는 개인 작업 노트">
+<title>강지혜 · 작업 노트</title>
 <style>
   :root {
-    --paper: #eef1f7;
-    --grid: #dbe1ee;
-    --card: #ffffff;
-    --ink: #12183a;
-    --muted: #5d6685;
-    --line: #c9d1e6;
-    --accent: #2b3bb5;
-    --accent-ink: #ffffff;
-    --signal: #e23b4e;
-    --done: #1f8a5b;
+    --bg: #eef3fb;
+    --surface: #ffffff;
+    --surface-2: #f5f8fe;
+    --text: #15213b;
+    --muted: #697a9b;
+    --faint: #a7b4cc;
+    --line: #dde6f3;
+    --accent: #2f6df0;
+    --accent-soft: #e3edfd;
+    --shadow: 0 1px 2px rgba(21, 33, 59, 0.04), 0 10px 30px rgba(47, 109, 240, 0.08);
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --paper: #0c1030;
-      --grid: #151b45;
-      --card: #141a47;
-      --ink: #e8ecff;
-      --muted: #9aa4d6;
-      --line: #2a3375;
-      --accent: #8fa0ff;
-      --accent-ink: #0c1030;
-      --signal: #ff6b7b;
-      --done: #4fd6a0;
-    }
+  html[data-theme="dark"] {
+    --bg: #0d1424;
+    --surface: #141d31;
+    --surface-2: #18223a;
+    --text: #e7edf8;
+    --muted: #8ea0c2;
+    --faint: #51607e;
+    --line: #253450;
+    --accent: #5b92ff;
+    --accent-soft: #1b2b49;
+    --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 30px rgba(0,0,0,0.35);
   }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *{transition:none!important;} }
+
   body {
-    background-color: var(--paper);
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 24px 24px;
-    color: var(--ink);
-    font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+    background: var(--bg);
+    background-image: radial-gradient(1200px 500px at 50% -120px, var(--accent-soft), transparent 70%);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", system-ui, -apple-system, sans-serif;
     line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.3s ease, color 0.3s ease;
   }
-  a { color: var(--accent); text-underline-offset: 3px; }
-  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
 
-  .skip {
-    position: absolute; left: 12px; top: -60px; z-index: 20;
-    background: var(--accent); color: var(--accent-ink);
-    padding: 8px 14px; border-radius: 6px; text-decoration: none; font-weight: 700;
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+
+  /* 헤더 */
+  header {
+    padding: 56px 0 28px;
   }
-  .skip:focus { top: 12px; }
-
-  /* 상단 내비게이션 */
-  .topbar {
-    position: sticky; top: 0; z-index: 10;
-    background: var(--paper);
-    border-bottom: 1.5px solid var(--line);
+  .header-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
   }
-  .topbar-inner {
-    max-width: 760px; margin: 0 auto; padding: 10px 20px;
-    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  .title { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+  .subtitle { color: var(--muted); margin-top: 8px; font-size: 15px; }
+  .date { color: var(--faint); font-size: 14px; margin-top: 2px; }
+
+  .theme-toggle {
+    flex-shrink: 0;
+    width: 40px; height: 40px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 10px;
+    cursor: pointer;
+    color: var(--text);
+    font-size: 17px;
+    display: grid; place-items: center;
+    transition: border-color 0.2s, background 0.2s;
   }
-  .brand { font-weight: 800; font-size: 18px; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
-  .topbar nav { display: flex; gap: 4px 18px; flex-wrap: wrap; }
-  .topbar nav a { color: var(--muted); text-decoration: none; font-size: 15px; padding: 2px 0; border-bottom: 2px solid transparent; }
-  .topbar nav a:hover { color: var(--ink); border-bottom-color: var(--accent); }
+  .theme-toggle:hover { border-color: var(--accent); }
+  .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  main { max-width: 760px; margin: 0 auto; padding: 0 20px 80px; }
-  section { padding-top: 56px; }
+  main { padding-bottom: 80px; }
 
-  /* 첫 화면 */
-  .hero { padding-top: 64px; }
-  .hero h1 { font-size: clamp(28px, 6vw, 40px); font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; }
-  .hero p { color: var(--muted); margin-top: 14px; max-width: 34em; }
-  .button {
-    display: inline-block; margin-top: 22px;
-    background: var(--accent); color: var(--accent-ink);
-    padding: 10px 20px; border-radius: 6px; font-weight: 700; text-decoration: none;
+  section { margin-top: 40px; }
+  .section-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    margin-bottom: 14px;
   }
-  .button:hover { filter: brightness(1.1); }
-
-  h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; }
-  .lead { color: var(--muted); margin-top: 6px; }
-  section > p { margin-top: 12px; max-width: 36em; }
-  .profile { font-size: 18px; }
-
-  /* 작업 목록 */
-  .work-list { list-style: none; margin-top: 18px; display: grid; gap: 10px; }
-  .work-list a {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    background: var(--card); border: 1.5px solid var(--line); border-left: 6px solid var(--accent);
-    border-radius: 6px; padding: 12px 16px; text-decoration: none; color: var(--ink); font-weight: 700;
+  .section-head h2 {
+    font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted);
   }
-  .work-list a:hover { border-color: var(--accent); }
-  .tag { font-size: 13px; font-weight: 700; color: var(--muted); border: 1.5px solid var(--line); border-radius: 99px; padding: 0 10px; white-space: nowrap; }
+  .count { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
 
-  /* 작업 상세 */
-  .work {
-    margin-top: 24px;
-    background: var(--card); border: 1.5px solid var(--line); border-left: 6px solid var(--accent);
-    border-radius: 6px; padding: 22px 24px;
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
   }
-  .work h3 { font-size: 20px; font-weight: 800; }
-  .status { margin-top: 4px; color: var(--muted); font-size: 14px; font-weight: 700; }
-  .status b { color: var(--accent); }
-  .work p { margin-top: 12px; }
-  .work h4 { font-size: 14px; color: var(--muted); margin-top: 16px; }
-  .work ul { margin: 4px 0 0 20px; }
-  .back { display: inline-block; margin-top: 16px; font-size: 14px; }
 
-  .plain-list { margin: 12px 0 0 20px; }
-  .plain-list li { margin: 4px 0; }
+  /* 할 일 */
+  .todo-input {
+    display: flex; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--line);
+  }
+  .todo-input input {
+    flex: 1; border: none; background: transparent; color: var(--text);
+    font-size: 15px; font-family: inherit;
+  }
+  .todo-input input:focus { outline: none; }
+  .todo-input input::placeholder { color: var(--faint); }
+  .add-btn {
+    border: none; background: var(--accent); color: #fff;
+    width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
+    font-size: 18px; line-height: 1; flex-shrink: 0;
+    transition: filter 0.2s;
+  }
+  .add-btn:hover { filter: brightness(1.05); }
+  .add-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  footer { max-width: 760px; margin: 0 auto; padding: 0 20px 56px; color: var(--muted); }
-  footer p { border-top: 1.5px solid var(--line); padding-top: 18px; }
-  footer a { display: inline-block; margin-top: 8px; font-size: 14px; }
+  .todo-list { list-style: none; }
+  .todo-list li {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; border-bottom: 1px solid var(--line);
+  }
+  .todo-list li:last-child { border-bottom: none; }
+  .todo-list .empty { color: var(--faint); font-size: 14px; justify-content: center; }
+  .chk {
+    appearance: none; -webkit-appearance: none;
+    width: 19px; height: 19px; flex-shrink: 0;
+    border: 1.5px solid var(--faint); border-radius: 6px;
+    cursor: pointer; position: relative; transition: all 0.15s;
+  }
+  .chk:checked { background: var(--accent); border-color: var(--accent); }
+  .chk:checked::after {
+    content: ""; position: absolute; left: 6px; top: 2px;
+    width: 4px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .chk:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .todo-text { flex: 1; font-size: 15px; }
+  .done .todo-text { color: var(--faint); text-decoration: line-through; }
+  .del {
+    border: none; background: transparent; color: var(--faint);
+    cursor: pointer; font-size: 18px; line-height: 1; padding: 4px;
+    opacity: 0; transition: opacity 0.15s, color 0.15s;
+  }
+  .todo-list li:hover .del { opacity: 1; }
+  .del:hover { color: var(--accent); }
+  .del:focus-visible { opacity: 1; outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* 노트 그리드 */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .note {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px; box-shadow: var(--shadow);
+  }
+  .note h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .note .meta { font-size: 13px; color: var(--accent); font-weight: 600; margin-bottom: 10px; }
+  .note p { font-size: 14px; color: var(--muted); }
+  .note ul { list-style: none; margin-top: 8px; }
+  .note ul li { font-size: 14px; color: var(--muted); padding-left: 16px; position: relative; margin-top: 4px; }
+  .note ul li::before { content: "–"; position: absolute; left: 0; color: var(--faint); }
+  a.note-link { display: block; text-decoration: none; color: inherit; transition: border-color 0.2s, transform 0.12s; }
+  a.note-link:hover { border-color: var(--accent); transform: translateY(-2px); }
+  a.note-link h3 { color: var(--text); }
+  a.note-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* 방명록 */
+  .gb-form { display: grid; gap: 10px; padding: 16px; border-bottom: 1px solid var(--line); }
+  .gb-form input, .gb-form textarea {
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+    font-family: inherit; font-size: 14px; border-radius: 9px; padding: 10px 12px; resize: vertical;
+  }
+  .gb-form input:focus, .gb-form textarea:focus { outline: none; border-color: var(--accent); }
+  .gb-form input::placeholder, .gb-form textarea::placeholder { color: var(--faint); }
+  .gb-submit {
+    justify-self: end; border: none; background: var(--accent); color: #fff;
+    font-size: 14px; font-weight: 600; padding: 9px 20px; border-radius: 9px; cursor: pointer;
+    transition: filter 0.2s;
+  }
+  .gb-submit:hover { filter: brightness(1.05); }
+  .gb-submit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .gb-list { list-style: none; }
+  .gb-list li { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .gb-list li:last-child { border-bottom: none; }
+  .gb-list .empty { color: var(--faint); font-size: 14px; text-align: center; }
+  .gb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .gb-name { font-weight: 700; font-size: 14px; }
+  .gb-time { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .gb-body { font-size: 14px; color: var(--muted); margin-top: 4px; white-space: pre-wrap; word-break: break-word; }
+  .gb-del { float: right; border: none; background: transparent; color: var(--faint); cursor: pointer; font-size: 16px; line-height: 1; }
+  .gb-del:hover { color: var(--accent); }
+
+  footer { padding: 32px 0 48px; color: var(--faint); font-size: 13px; text-align: center; }
+
+  @media (max-width: 560px) {
+    header { padding-top: 40px; }
+    .title { font-size: 25px; }
+    .grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
-<a class="skip" href="#main">본문으로 건너뛰기</a>
+<div class="wrap">
+  <header>
+    <div class="header-top">
+      <div>
+        <h1 class="title">작업 노트</h1>
+        <p class="subtitle">공부 · 프로젝트 · 아이디어 · 할 일을 한곳에.</p>
+        <p class="date" id="today"></p>
+      </div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="다크모드 전환">🌙</button>
+    </div>
+  </header>
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="#main">강지혜의 작업 노트</a>
-    <nav aria-label="페이지 메뉴">
-      <a href="#about">소개</a>
-      <a href="#works">내 작업</a>
-      <a href="#now">지금 배우는 것</a>
-      <a href="#links">참고 자료</a>
-    </nav>
-  </div>
-</header>
+  <main>
+    <!-- 소개 -->
+    <section aria-labelledby="about-h">
+      <div class="section-head"><h2 id="about-h">소개</h2></div>
+      <div class="card" style="padding: 20px;">
+        <p style="font-size:16px; font-weight:700;">강지혜</p>
+        <p style="font-size:14px; color:var(--muted); margin-top:4px;">국민대학교 경영정보학부 26학번</p>
+        <p style="font-size:14px; color:var(--muted); margin-top:10px;">공부하고, 만들고, 기록하는 것들을 이 노트 한곳에 정리합니다.</p>
+      </div>
+    </section>
 
-<main id="main">
-  <div class="hero">
-    <h1>요즘 만드는 것들을 모아 둔 작업 노트</h1>
-    <p>지금 하고 있는 작업을 1분 안에 찾아볼 수 있도록 한 장으로 정리했습니다.</p>
-    <a class="button" href="#works">작업 먼저 보기</a>
-  </div>
+    <!-- 오늘 할 일 -->
+    <section aria-labelledby="todo-h">
+      <div class="section-head">
+        <h2 id="todo-h">오늘 할 일</h2>
+        <span class="count" id="todoCount"></span>
+      </div>
+      <div class="card">
+        <form class="todo-input" id="todoForm">
+          <input id="todoText" type="text" placeholder="할 일을 적고 Enter" autocomplete="off" aria-label="할 일 입력">
+          <button class="add-btn" type="submit" aria-label="추가">+</button>
+        </form>
+        <ul class="todo-list" id="todoList"></ul>
+      </div>
+    </section>
 
-  <section id="about">
-    <h2>소개</h2>
-    <p class="profile"><strong>강지혜</strong> · 국민대학교 경영정보학부 26학번</p>
-    <p>작은 것을 직접 만들고, 올려서 다른 사람이 써 볼 수 있게 하는 연습을 하고 있습니다. 이 페이지에는 만든 것과 만들고 있는 것을 상태와 함께 적어 둡니다.</p>
-  </section>
+    <!-- 공부 노트 -->
+    <section aria-labelledby="study-h">
+      <div class="section-head"><h2 id="study-h">공부 노트</h2></div>
+      <div class="grid">
+        <article class="note">
+          <h3>경영정보학원론</h3>
+          <p class="meta">전공</p>
+          <ul>
+            <li>경영과 정보시스템의 기초 개념</li>
+            <li>비즈니스에서 데이터가 쓰이는 방식</li>
+          </ul>
+        </article>
+        <article class="note">
+          <h3>비즈니스 AI 실무</h3>
+          <p class="meta">전공</p>
+          <ul>
+            <li>실무에서 AI를 활용하는 방법</li>
+            <li>데이터 기반 문제 해결 연습</li>
+          </ul>
+        </article>
+      </div>
+    </section>
 
-  <section id="works">
-    <h2>내 작업</h2>
-    <p class="lead">제목을 고르면 그 작업 설명으로 바로 이동합니다.</p>
-    <ul class="work-list">
-      <li><a href="#work-galaga"><span>갤럭시 레이드 (갤러그 스타일 슈팅 게임)</span><span class="tag">게임</span></a></li>
-    </ul>
+    <!-- 활동 · 경력 -->
+    <section aria-labelledby="exp-h">
+      <div class="section-head"><h2 id="exp-h">활동 · 경력</h2></div>
+      <div class="card" style="padding: 20px;">
+        <p style="font-size:15px; font-weight:700;">미디어홍보국 부장</p>
+        <p class="meta" style="color:var(--accent); font-size:13px; font-weight:600; margin-top:2px;">제58대 총학생회 비상대책위원회</p>
+      </div>
+    </section>
 
-    <article class="work" id="work-galaga">
-      <h3>갤럭시 레이드 (갤러그 스타일 슈팅 게임)</h3>
-      <p class="status">상태: <b>진행 중</b> · 배포 준비</p>
-      <p>HTML, CSS, JS를 한 파일(index.html)에 담아 브라우저에서 바로 실행되는 슈팅 게임을 만들었습니다. 편대로 날아오는 적을 쏘아 맞히고, 돌진해 오는 적의 총알을 피합니다.</p>
-      <h4>만든 것</h4>
-      <ul>
-        <li>편대 비행, 돌진 공격, 적 총알</li>
-        <li>2번 맞아야 쓰러지는 보스와 호위 나비</li>
-        <li>4스테이지마다 나오는 챌린지 스테이지와 퍼펙트 보너스</li>
-        <li>키보드와 터치 조작, 효과음, 하이스코어 저장</li>
-      </ul>
-      <h4>다음에 할 일</h4>
-      <ul>
-        <li>GitHub Pages에 올려서 링크로 열어 보기</li>
-      </ul>
-      <a class="back" href="#works">작업 목록으로 돌아가기</a>
-    </article>
-  </section>
+    <!-- 프로젝트 -->
+    <section aria-labelledby="proj-h">
+      <div class="section-head"><h2 id="proj-h">프로젝트</h2></div>
+      <div class="grid">
+        <article class="note">
+          <h3>개인 작업 노트</h3>
+          <p class="meta">진행 중</p>
+          <p>GitHub Pages로 만든 나만의 작업 공간. 할 일과 메모를 한 페이지에서 관리.</p>
+        </article>
+        <a class="note note-link" href="galaxy-raid.html">
+          <h3>갤럭시 레이드 🚀</h3>
+          <p class="meta">게임 · 플레이 가능</p>
+          <p>HTML·CSS·JS 한 파일로 만든 갤러그 스타일 슈팅 게임. 편대로 내려오는 적과 보스를 상대합니다. 클릭하면 바로 플레이.</p>
+        </a>
+      </div>
+    </section>
 
-  <section id="now">
-    <h2>지금 배우는 것</h2>
-    <ul class="plain-list">
-      <li>HTML, CSS, JS를 한 파일로 묶어 게임 만들기</li>
-      <li>GitHub Pages로 만든 것을 링크로 공개하기</li>
-    </ul>
-  </section>
+    <!-- 아이디어 -->
+    <section aria-labelledby="idea-h">
+      <div class="section-head"><h2 id="idea-h">아이디어 메모</h2></div>
+      <div class="card" style="padding: 18px 20px;">
+        <ul style="list-style:none;">
+          <li style="padding:6px 0; font-size:15px; color:var(--muted);">· 떠오르는 생각을 가볍게 적어 두는 공간</li>
+          <li style="padding:6px 0; font-size:15px; color:var(--muted);">· 나중에 할 일이나 프로젝트로 옮기기</li>
+        </ul>
+      </div>
+    </section>
 
-  <section id="links">
-    <h2>참고 자료</h2>
-    <ul class="plain-list">
-      <li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Your_first_website/Creating_the_content" target="_blank" rel="noopener">MDN — HTML로 내용 만들기 (외부 사이트, 영어)</a></li>
-      <li><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site" target="_blank" rel="noopener">GitHub Docs — GitHub Pages 사이트 만들기 (외부 사이트)</a></li>
-    </ul>
-  </section>
-</main>
+    <!-- 방명록 -->
+    <section aria-labelledby="gb-h">
+      <div class="section-head">
+        <h2 id="gb-h">방명록</h2>
+        <span class="count" id="gbCount"></span>
+      </div>
+      <div class="card">
+        <form class="gb-form" id="gbForm">
+          <input id="gbName" type="text" placeholder="이름" autocomplete="off" aria-label="이름" maxlength="20">
+          <textarea id="gbMsg" placeholder="한 줄 남기고 가세요" aria-label="메시지" maxlength="200" rows="2"></textarea>
+          <button class="gb-submit" type="submit">남기기</button>
+        </form>
+        <ul class="gb-list" id="gbList"></ul>
+      </div>
+    </section>
+  </main>
 
-<footer>
-  <p>작은 결과를 사용해 보고, 다음에 바꿀 한 가지를 고릅니다.</p>
-  <a href="#main">맨 위로</a>
-</footer>
+  <footer>
+    작은 것을 만들고, 기록하고, 다음 한 가지를 고른다.
+  </footer>
+</div>
+
+<script>
+  (function () {
+    // 날짜
+    var days = ["일","월","화","수","목","금","토"];
+    var d = new Date();
+    document.getElementById("today").textContent =
+      d.getFullYear() + "년 " + (d.getMonth()+1) + "월 " + d.getDate() + "일 (" + days[d.getDay()] + ")";
+
+    // 테마
+    var root = document.documentElement;
+    var toggle = document.getElementById("themeToggle");
+    var saved = localStorage.getItem("theme");
+    if (saved) setTheme(saved);
+    else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) setTheme("dark");
+    function setTheme(t) {
+      root.setAttribute("data-theme", t);
+      toggle.textContent = t === "dark" ? "☀️" : "🌙";
+    }
+    toggle.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      setTheme(next);
+      localStorage.setItem("theme", next);
+    });
+
+    // 할 일 (localStorage 저장)
+    var KEY = "worknote.todos";
+    var list = document.getElementById("todoList");
+    var form = document.getElementById("todoForm");
+    var input = document.getElementById("todoText");
+    var countEl = document.getElementById("todoCount");
+    var todos = load();
+
+    function load() {
+      try { return JSON.parse(localStorage.getItem(KEY)) || []; }
+      catch (e) { return []; }
+    }
+    function save() { localStorage.setItem(KEY, JSON.stringify(todos)); }
+
+    function render() {
+      list.innerHTML = "";
+      if (todos.length === 0) {
+        var li = document.createElement("li");
+        li.className = "empty";
+        li.textContent = "아직 할 일이 없어요";
+        list.appendChild(li);
+      } else {
+        todos.forEach(function (todo, i) {
+          var li = document.createElement("li");
+          if (todo.done) li.className = "done";
+
+          var chk = document.createElement("input");
+          chk.type = "checkbox";
+          chk.className = "chk";
+          chk.checked = todo.done;
+          chk.setAttribute("aria-label", "완료 표시");
+          chk.addEventListener("change", function () {
+            todos[i].done = chk.checked; save(); render();
+          });
+
+          var span = document.createElement("span");
+          span.className = "todo-text";
+          span.textContent = todo.text;
+
+          var del = document.createElement("button");
+          del.className = "del";
+          del.type = "button";
+          del.textContent = "×";
+          del.setAttribute("aria-label", "삭제");
+          del.addEventListener("click", function () {
+            todos.splice(i, 1); save(); render();
+          });
+
+          li.appendChild(chk);
+          li.appendChild(span);
+          li.appendChild(del);
+          list.appendChild(li);
+        });
+      }
+      var remaining = todos.filter(function (t) { return !t.done; }).length;
+      countEl.textContent = todos.length ? remaining + " / " + todos.length : "";
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var text = input.value.trim();
+      if (!text) return;
+      todos.push({ text: text, done: false });
+      input.value = "";
+      save(); render();
+    });
+
+    render();
+
+    // 방명록 (localStorage 저장)
+    var GB_KEY = "worknote.guestbook";
+    var gbForm = document.getElementById("gbForm");
+    var gbName = document.getElementById("gbName");
+    var gbMsg = document.getElementById("gbMsg");
+    var gbList = document.getElementById("gbList");
+    var gbCount = document.getElementById("gbCount");
+    var entries = gbLoad();
+
+    function gbLoad() {
+      try { return JSON.parse(localStorage.getItem(GB_KEY)) || []; }
+      catch (e) { return []; }
+    }
+    function gbSave() { localStorage.setItem(GB_KEY, JSON.stringify(entries)); }
+    function fmt(ts) {
+      var t = new Date(ts);
+      var p = function (n) { return (n < 10 ? "0" : "") + n; };
+      return (t.getMonth()+1) + "." + t.getDate() + " " + p(t.getHours()) + ":" + p(t.getMinutes());
+    }
+
+    function gbRender() {
+      gbList.innerHTML = "";
+      if (entries.length === 0) {
+        var li = document.createElement("li");
+        li.className = "empty";
+        li.textContent = "첫 방명록을 남겨 보세요";
+        gbList.appendChild(li);
+      } else {
+        entries.forEach(function (en, i) {
+          var li = document.createElement("li");
+
+          var del = document.createElement("button");
+          del.className = "gb-del";
+          del.type = "button";
+          del.textContent = "×";
+          del.setAttribute("aria-label", "삭제");
+          del.addEventListener("click", function () { entries.splice(i, 1); gbSave(); gbRender(); });
+
+          var head = document.createElement("div");
+          head.className = "gb-head";
+          var nm = document.createElement("span");
+          nm.className = "gb-name";
+          nm.textContent = en.name;
+          var tm = document.createElement("span");
+          tm.className = "gb-time";
+          tm.textContent = fmt(en.ts);
+          head.appendChild(nm);
+          head.appendChild(tm);
+
+          var body = document.createElement("div");
+          body.className = "gb-body";
+          body.textContent = en.msg;
+
+          li.appendChild(del);
+          li.appendChild(head);
+          li.appendChild(body);
+          gbList.appendChild(li);
+        });
+      }
+      gbCount.textContent = entries.length ? entries.length + "개" : "";
+    }
+
+    gbForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = gbName.value.trim() || "익명";
+      var msg = gbMsg.value.trim();
+      if (!msg) return;
+      entries.unshift({ name: name, msg: msg, ts: Date.now() });
+      gbName.value = ""; gbMsg.value = "";
+      gbSave(); gbRender();
+    });
+
+    gbRender();
+  })();
+</script>
 </body>
 </html>
