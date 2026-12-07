@@ -300,7 +300,7 @@
       <div class="avatar" aria-hidden="true">강</div>
       <h1 class="hero-name">강지혜</h1>
       <p class="hero-role"><a href="https://biz.kookmin.ac.kr/undergraduate/info/intro" target="_blank" rel="noopener"></a>국민대학교 경영정보학부</a> 26학번</p>
-      <p class="hero-bio">회계·세무 실무 경험 위에 경영정보학을 공부하며, 데이터로 일하는 방식을 익히고 있습니다.<br>세무법인 실무 1년 9개월과 학생회 홍보 활동을 통해, 정확하고 꾸준하게 일하는 법을 익혔습니다.</p>
+      <p class="hero-bio">회계·세무 실무 경험 위에 경영정보학을 공부하며, 데이터로 일하는 방식을 익히고 있습니다.<br>세무법인 실습 1년 9개월과 학생회 홍보 활동을 통해, 정확하고 꾸준하게 일하는 법을 익혔습니다.</p>
       <div class="links">
         <a href="mailto:jihye2065@kookmin.ac.kr">✉️ jihye2065@kookmin.ac.kr</a>
         <a href="https://github.com/jihye2065" target="_blank" rel="noopener">🔗 GitHub</a>
@@ -532,18 +532,6 @@
       applyFont();
     });
     applyFont();
-
-    // 맨 위로 가기
-    var toTop = document.getElementById("toTop");
-    function onScroll() {
-      toTop.classList.toggle("visible", window.scrollY > 300);
-    }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    toTop.addEventListener("click", function () {
-      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-    });
   })();
 </script>
 </body>
