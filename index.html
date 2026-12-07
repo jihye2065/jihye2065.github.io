@@ -70,6 +70,9 @@
   }
   .hero-name { font-size: clamp(2.125rem, 8vw, 2.875rem); font-weight: 800; letter-spacing: -0.03em; }
   .hero-role { color: var(--accent); font-weight: 600; font-size: 0.9375rem; margin-top: 8px; }
+  .hero-role a { color: inherit; text-decoration: none; border-bottom: 1px dashed var(--accent); }
+  .hero-role a:hover { border-bottom-style: solid; }
+  .hero-role a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .hero-bio { color: var(--muted); font-size: 0.9375rem; margin-top: 16px; max-width: 30em; margin-left: auto; margin-right: auto; }
 
   .theme-toggle {
@@ -182,6 +185,10 @@
   .history .role { font-size: 0.9375rem; font-weight: 700; }
   .history .org { font-size: 0.8125rem; color: var(--accent); font-weight: 600; margin-top: 2px; }
   .history .period { font-size: 0.8125rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .history .edu-desc { font-size: 0.8125rem; color: var(--muted); margin-top: 6px; }
+  .history .edu-desc a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .history .edu-desc a:hover { text-decoration: underline; }
+  .history .edu-desc a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* 노트 그리드 */
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -273,7 +280,7 @@
     <div class="hero">
       <div class="avatar" aria-hidden="true">강</div>
       <h1 class="hero-name">강지혜</h1>
-      <p class="hero-role">국민대학교 경영정보학부 26학번</p>
+      <p class="hero-role"><a href="https://biz.kookmin.ac.kr/undergraduate/info/intro" target="_blank" rel="noopener"></a>국민대학교 경영정보학부</a> 26학번</p>
       <p class="hero-bio">회계·세무 실무 경험 위에 경영정보학을 공부하며, 데이터로 일하는 방식을 익히고 있습니다.<br>세무법인 실무 1년 9개월과 학생회 홍보 활동을 통해, 정확하고 꾸준하게 일하는 법을 익혔습니다.</p>
       <div class="links">
         <a href="mailto:jihye2065@kookmin.ac.kr">✉️ jihye2065@kookmin.ac.kr</a>
@@ -288,6 +295,15 @@
     <section id="exp" aria-labelledby="exp-h">
       <div class="section-head"><h2 id="exp-h">약력 · 경력</h2></div>
       <div class="card history">
+        <h3>학력</h3>
+        <ul>
+          <li>
+            <p class="role">국민대학교 경영정보학부 재학</p>
+            <p class="org">서울 성북구 · 경영대학</p>
+            <p class="period">2026.03. ~</p>
+            <p class="edu-desc">경영학과 IT를 함께 배우는 학부입니다. 1984년 국내 최초의 경영정보(MIS) 학부로 출범했고, 프로그래밍·빅데이터 분석·AI를 비즈니스 문제 해결에 활용하는 방법을 배웁니다. <a href="https://biz.kookmin.ac.kr/undergraduate/info/intro" target="_blank" rel="noopener">학부 소개 →</a></p>
+          </li>
+        </ul>
         <h3>학생단체활동</h3>
         <ul>
           <li>
