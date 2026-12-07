@@ -53,10 +53,7 @@
 
   /* 헤더 */
   header {
-    padding: 28px 0 20px;
-  }
-  .header-top {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 0 0 20px;
   }
   .eyebrow {
     font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
@@ -90,6 +87,30 @@
   .theme-toggle:hover { border-color: var(--accent); }
   .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+  /* 상단 메뉴 바 */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0;
+    background: rgba(238, 243, 251, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  html[data-theme="dark"] .topbar { background: rgba(13, 20, 36, 0.85); }
+  .topnav {
+    flex: 1; display: flex; gap: 4px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .topnav::-webkit-scrollbar { display: none; }
+  .topnav a {
+    flex-shrink: 0;
+    font-size: 0.8125rem; font-weight: 600; color: var(--muted); text-decoration: none;
+    padding: 6px 10px; border-radius: 8px;
+    transition: color 0.2s, background 0.2s;
+  }
+  .topnav a:hover { color: var(--accent); background: var(--accent-soft); }
+  .topnav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
   .header-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   .font-btn {
     width: 40px; height: 40px;
@@ -109,7 +130,7 @@
 
   main { padding-bottom: 80px; }
 
-  section { margin-top: 40px; }
+  section { margin-top: 40px; scroll-margin-top: 64px; }
   .section-head {
     display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
     margin-bottom: 14px;
@@ -208,15 +229,24 @@
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="header-top">
-      <span class="eyebrow">포트폴리오</span>
-      <div class="header-controls">
-        <button class="font-btn" id="fontDown" type="button" aria-label="글자 작게" title="글자 작게">A−</button>
-        <button class="font-btn" id="fontUp" type="button" aria-label="글자 크게" title="글자 크게">A+</button>
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="다크모드 전환">🌙</button>
-      </div>
+  <div class="topbar">
+    <span class="eyebrow">포트폴리오</span>
+    <nav class="topnav" aria-label="섹션 메뉴">
+      <a href="#exp">약력·경력</a>
+      <a href="#awards">수상</a>
+      <a href="#certs">자격증</a>
+      <a href="#study">공부</a>
+      <a href="#projects">프로젝트</a>
+      <a href="#ideas">아이디어</a>
+      <a href="#guestbook">방명록</a>
+    </nav>
+    <div class="header-controls">
+      <button class="font-btn" id="fontDown" type="button" aria-label="글자 작게" title="글자 작게">A−</button>
+      <button class="font-btn" id="fontUp" type="button" aria-label="글자 크게" title="글자 크게">A+</button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="다크모드 전환">🌙</button>
     </div>
+  </div>
+  <header>
     <div class="hero">
       <div class="avatar" aria-hidden="true">강</div>
       <h1 class="hero-name">강지혜</h1>
@@ -232,7 +262,7 @@
   <main>
 
     <!-- 약력 · 경력 -->
-    <section aria-labelledby="exp-h">
+    <section id="exp" aria-labelledby="exp-h">
       <div class="section-head"><h2 id="exp-h">약력 · 경력</h2></div>
       <div class="card history">
         <h3>학생단체활동</h3>
@@ -259,7 +289,7 @@
     </section>
 
     <!-- 수상 경력 -->
-    <section aria-labelledby="award-h">
+    <section id="awards" aria-labelledby="award-h">
       <div class="section-head"><h2 id="award-h">수상 경력</h2></div>
       <div class="card history">
         <ul>
@@ -280,7 +310,7 @@
     </section>
 
     <!-- 스킬 · 자격증 -->
-    <section aria-labelledby="cert-h">
+    <section id="certs" aria-labelledby="cert-h">
       <div class="section-head"><h2 id="cert-h">스킬 · 자격증</h2></div>
       <div class="card history">
         <h3>스킬</h3>
@@ -326,7 +356,7 @@
     </section>
 
     <!-- 공부 노트 -->
-    <section aria-labelledby="study-h">
+    <section id="study" aria-labelledby="study-h">
       <div class="section-head"><h2 id="study-h">공부 노트</h2></div>
       <div class="grid">
         <article class="note">
@@ -349,7 +379,7 @@
     </section>
 
     <!-- 프로젝트 -->
-    <section aria-labelledby="proj-h">
+    <section id="projects" aria-labelledby="proj-h">
       <div class="section-head"><h2 id="proj-h">프로젝트</h2></div>
       <div class="grid">
         <article class="note">
@@ -366,7 +396,7 @@
     </section>
 
     <!-- 아이디어 -->
-    <section aria-labelledby="idea-h">
+    <section id="ideas" aria-labelledby="idea-h">
       <div class="section-head"><h2 id="idea-h">아이디어 메모</h2></div>
       <div class="card" style="padding: 18px 20px;">
         <ul style="list-style:none;">
@@ -377,7 +407,7 @@
     </section>
 
     <!-- 방명록 (pestbook.net) -->
-    <section aria-labelledby="gb-h">
+    <section id="guestbook" aria-labelledby="gb-h">
       <div class="section-head">
         <h2 id="gb-h">방명록</h2>
       </div>
