@@ -183,6 +183,9 @@
   .history li { padding: 12px 0; border-bottom: 1px solid var(--line); }
   .history li:last-child { border-bottom: none; }
   .history .role { font-size: 0.9375rem; font-weight: 700; }
+  .history .role a { color: inherit; text-decoration: none; border-bottom: 1px dashed var(--faint); }
+  .history .role a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  .history .role a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .history .org { font-size: 0.8125rem; color: var(--accent); font-weight: 600; margin-top: 2px; }
   .history .period { font-size: 0.8125rem; color: var(--faint); font-variant-numeric: tabular-nums; }
   .history .edu-desc { font-size: 0.8125rem; color: var(--muted); margin-top: 6px; }
@@ -339,7 +342,7 @@
         <h3>경력</h3>
         <ul>
           <li>
-            <p class="role">세무법인 나라</p>
+            <p class="role"><a href="https://www.semunara.com/" target="_blank" rel="noopener">세무법인 나라</a></p>
             <p class="period">2023.04. ~ 2024.12.</p>
           </li>
         </ul>
