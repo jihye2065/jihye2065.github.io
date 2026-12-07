@@ -249,6 +249,25 @@
 
   footer { padding: 32px 0 48px; color: var(--faint); font-size: 0.8125rem; text-align: center; }
 
+  /* 맨 위로 가기 */
+  .to-top {
+    position: fixed; right: 24px; bottom: 24px; z-index: 30;
+    width: 44px; height: 44px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 1.125rem; line-height: 1;
+    box-shadow: var(--shadow);
+    opacity: 0; pointer-events: none;
+    transform: translateY(8px);
+    transition: opacity 0.2s, transform 0.2s, border-color 0.2s;
+  }
+  .to-top.visible { opacity: 1; pointer-events: auto; transform: none; }
+  .to-top:hover { border-color: var(--accent); }
+  .to-top:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
   @media (max-width: 560px) {
     .grid { grid-template-columns: 1fr; }
   }
@@ -476,6 +495,7 @@
     © 2026 강지혜 · jihye2065@kookmin.ac.kr
   </footer>
 </div>
+<button class="to-top" id="toTop" type="button" aria-label="맨 위로 가기" title="맨 위로 가기">↑</button>
 
 <script>
   (function () {
@@ -512,6 +532,18 @@
       applyFont();
     });
     applyFont();
+
+    // 맨 위로 가기
+    var toTop = document.getElementById("toTop");
+    function onScroll() {
+      toTop.classList.toggle("visible", window.scrollY > 300);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    toTop.addEventListener("click", function () {
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    });
   })();
 </script>
 </body>
