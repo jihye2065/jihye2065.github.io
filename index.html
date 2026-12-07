@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="공부, 프로젝트, 아이디어, 할 일을 한곳에서 관리하는 개인 작업 노트">
 <title>강지혜 · 작업 노트</title>
+<script src="https://pestbook.net/embed.js" defer></script>
 <style>
   :root {
     --bg: #eef3fb;
@@ -212,6 +213,8 @@
   .gb-body { font-size: 14px; color: var(--muted); margin-top: 4px; white-space: pre-wrap; word-break: break-word; }
   .gb-del { float: right; border: none; background: transparent; color: var(--faint); cursor: pointer; font-size: 16px; line-height: 1; }
   .gb-del:hover { color: var(--accent); }
+  .gb-response { font-size: 13px; color: var(--muted); }
+  .gb-response:empty { display: none; }
 
   footer { padding: 32px 0 48px; color: var(--faint); font-size: 13px; text-align: center; }
 
@@ -316,19 +319,29 @@
       </div>
     </section>
 
-    <!-- 방명록 -->
+    <!-- 방명록 (pestbook.net) -->
     <section aria-labelledby="gb-h">
       <div class="section-head">
         <h2 id="gb-h">방명록</h2>
-        <span class="count" id="gbCount"></span>
       </div>
       <div class="card">
-        <form class="gb-form" id="gbForm">
-          <input id="gbName" type="text" placeholder="이름" autocomplete="off" aria-label="이름" maxlength="20">
-          <textarea id="gbMsg" placeholder="한 줄 남기고 가세요" aria-label="메시지" maxlength="200" rows="2"></textarea>
-          <button class="gb-submit" type="submit">남기기</button>
+        <form class="gb-form" data-guestbook-name="jihye2065">
+          <input name="title" type="text" placeholder="이름" autocomplete="off" aria-label="이름" maxlength="50">
+          <textarea name="body" placeholder="한 줄 남기고 가세요" aria-label="메시지" maxlength="500" rows="2"></textarea>
+          <button class="gb-submit submit" type="submit">남기기</button>
+          <p class="gb-response response-message" aria-live="polite"></p>
         </form>
-        <ul class="gb-list" id="gbList"></ul>
+        <ul class="gb-list message-list" data-guestbook-name="jihye2065">
+          <template>
+            <li>
+              <div class="gb-head">
+                <span class="gb-name message-title"></span>
+                <span class="gb-time message-post-time"></span>
+              </div>
+              <div class="gb-body message-body"></div>
+            </li>
+          </template>
+        </ul>
       </div>
     </section>
   </main>
@@ -424,80 +437,6 @@
     });
 
     render();
-
-    // 방명록 (localStorage 저장)
-    var GB_KEY = "worknote.guestbook";
-    var gbForm = document.getElementById("gbForm");
-    var gbName = document.getElementById("gbName");
-    var gbMsg = document.getElementById("gbMsg");
-    var gbList = document.getElementById("gbList");
-    var gbCount = document.getElementById("gbCount");
-    var entries = gbLoad();
-
-    function gbLoad() {
-      try { return JSON.parse(localStorage.getItem(GB_KEY)) || []; }
-      catch (e) { return []; }
-    }
-    function gbSave() { localStorage.setItem(GB_KEY, JSON.stringify(entries)); }
-    function fmt(ts) {
-      var t = new Date(ts);
-      var p = function (n) { return (n < 10 ? "0" : "") + n; };
-      return (t.getMonth()+1) + "." + t.getDate() + " " + p(t.getHours()) + ":" + p(t.getMinutes());
-    }
-
-    function gbRender() {
-      gbList.innerHTML = "";
-      if (entries.length === 0) {
-        var li = document.createElement("li");
-        li.className = "empty";
-        li.textContent = "첫 방명록을 남겨 보세요";
-        gbList.appendChild(li);
-      } else {
-        entries.forEach(function (en, i) {
-          var li = document.createElement("li");
-
-          var del = document.createElement("button");
-          del.className = "gb-del";
-          del.type = "button";
-          del.textContent = "×";
-          del.setAttribute("aria-label", "삭제");
-          del.addEventListener("click", function () { entries.splice(i, 1); gbSave(); gbRender(); });
-
-          var head = document.createElement("div");
-          head.className = "gb-head";
-          var nm = document.createElement("span");
-          nm.className = "gb-name";
-          nm.textContent = en.name;
-          var tm = document.createElement("span");
-          tm.className = "gb-time";
-          tm.textContent = fmt(en.ts);
-          head.appendChild(nm);
-          head.appendChild(tm);
-
-          var body = document.createElement("div");
-          body.className = "gb-body";
-          body.textContent = en.msg;
-
-          li.appendChild(del);
-          li.appendChild(head);
-          li.appendChild(body);
-          gbList.appendChild(li);
-        });
-      }
-      gbCount.textContent = entries.length ? entries.length + "개" : "";
-    }
-
-    gbForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var name = gbName.value.trim() || "익명";
-      var msg = gbMsg.value.trim();
-      if (!msg) return;
-      entries.unshift({ name: name, msg: msg, ts: Date.now() });
-      gbName.value = ""; gbMsg.value = "";
-      gbSave(); gbRender();
-    });
-
-    gbRender();
   })();
 </script>
 </body>
