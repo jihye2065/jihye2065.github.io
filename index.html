@@ -112,21 +112,26 @@
   .topnav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .header-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-  .font-btn {
-    width: 40px; height: 40px;
+  .font-bar {
+    display: flex; align-items: flex-end; gap: 3px;
+    height: 40px; padding: 0 10px;
     border: 1px solid var(--line);
     background: var(--surface);
     border-radius: 10px;
-    cursor: pointer;
-    color: var(--text);
-    font-size: 0.8125rem; font-weight: 700;
-    display: grid; place-items: center;
-    transition: border-color 0.2s, background 0.2s, opacity 0.2s;
+    transition: border-color 0.2s;
   }
-  .font-btn:hover { border-color: var(--accent); }
-  .font-btn:disabled { opacity: 0.35; cursor: default; }
-  .font-btn:disabled:hover { border-color: var(--line); }
-  .font-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .font-bar:hover { border-color: var(--accent); }
+  .bar-seg {
+    border: none; background: transparent; cursor: pointer;
+    padding: 6px 2px; display: flex; align-items: flex-end;
+  }
+  .bar-seg span {
+    display: block; width: 6px; border-radius: 2px;
+    background: var(--faint);
+    transition: background 0.2s;
+  }
+  .bar-seg.active span { background: var(--accent); }
+  .bar-seg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   main { padding-bottom: 80px; }
 
@@ -241,8 +246,11 @@
       <a href="#guestbook">방명록</a>
     </nav>
     <div class="header-controls">
-      <button class="font-btn" id="fontDown" type="button" aria-label="글자 작게" title="글자 작게">A−</button>
-      <button class="font-btn" id="fontUp" type="button" aria-label="글자 크게" title="글자 크게">A+</button>
+      <div class="font-bar" role="group" aria-label="글자 크기 조절">
+        <button class="bar-seg" type="button" data-size="small" aria-label="글자 작게" title="글자 작게"><span style="height:8px"></span></button>
+        <button class="bar-seg" type="button" data-size="normal" aria-label="글자 보통" title="글자 보통"><span style="height:13px"></span></button>
+        <button class="bar-seg" type="button" data-size="large" aria-label="글자 크게" title="글자 크게"><span style="height:18px"></span></button>
+      </div>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="다크모드 전환">🌙</button>
     </div>
   </div>
@@ -461,21 +469,21 @@
     var fontSizes = ["small", "normal", "large"];
     var fontCur = localStorage.getItem(FONT_KEY) || "normal";
     if (fontSizes.indexOf(fontCur) === -1) fontCur = "normal";
-    var fontDown = document.getElementById("fontDown");
-    var fontUp = document.getElementById("fontUp");
+    var fontBtns = document.querySelectorAll(".bar-seg");
     function applyFont() {
       if (fontCur === "normal") root.removeAttribute("data-fontsize");
       else root.setAttribute("data-fontsize", fontCur);
-      fontDown.disabled = fontCur === "small";
-      fontUp.disabled = fontCur === "large";
+      var curIdx = fontSizes.indexOf(fontCur);
+      fontBtns.forEach(function (b) {
+        b.classList.toggle("active", fontSizes.indexOf(b.dataset.size) <= curIdx);
+      });
     }
-    fontDown.addEventListener("click", function () {
-      var i = fontSizes.indexOf(fontCur) - 1;
-      if (i >= 0) { fontCur = fontSizes[i]; localStorage.setItem(FONT_KEY, fontCur); applyFont(); }
-    });
-    fontUp.addEventListener("click", function () {
-      var i = fontSizes.indexOf(fontCur) + 1;
-      if (i < fontSizes.length) { fontCur = fontSizes[i]; localStorage.setItem(FONT_KEY, fontCur); applyFont(); }
+    fontBtns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        fontCur = b.dataset.size;
+        localStorage.setItem(FONT_KEY, fontCur);
+        applyFont();
+      });
     });
     applyFont();
   })();
