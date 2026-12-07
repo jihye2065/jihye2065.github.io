@@ -112,26 +112,41 @@
   .topnav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .header-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-  .font-bar {
-    display: flex; align-items: flex-end; gap: 3px;
-    height: 40px; padding: 0 10px;
+  .font-slider-wrap {
+    display: flex; align-items: center; gap: 8px;
+    height: 40px; padding: 0 12px;
     border: 1px solid var(--line);
     background: var(--surface);
     border-radius: 10px;
     transition: border-color 0.2s;
   }
-  .font-bar:hover { border-color: var(--accent); }
-  .bar-seg {
-    border: none; background: transparent; cursor: pointer;
-    padding: 6px 2px; display: flex; align-items: flex-end;
+  .font-slider-wrap:hover { border-color: var(--accent); }
+  .font-slider-wrap .slider-label { color: var(--faint); font-weight: 700; line-height: 1; }
+  .font-slider-wrap .slider-label.small { font-size: 0.6875rem; }
+  .font-slider-wrap .slider-label.large { font-size: 1rem; }
+  .font-slider {
+    -webkit-appearance: none; appearance: none;
+    width: 90px; height: 4px; margin: 0;
+    background: var(--line);
+    border-radius: 99px;
+    cursor: pointer;
   }
-  .bar-seg span {
-    display: block; width: 6px; border-radius: 2px;
-    background: var(--faint);
-    transition: background 0.2s;
+  .font-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--surface);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    cursor: grab;
   }
-  .bar-seg.active span { background: var(--accent); }
-  .bar-seg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .font-slider::-moz-range-thumb {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--surface);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    cursor: grab;
+  }
+  .font-slider:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
   main { padding-bottom: 80px; }
 
@@ -246,10 +261,10 @@
       <a href="#guestbook">방명록</a>
     </nav>
     <div class="header-controls">
-      <div class="font-bar" role="group" aria-label="글자 크기 조절">
-        <button class="bar-seg" type="button" data-size="small" aria-label="글자 작게" title="글자 작게"><span style="height:8px"></span></button>
-        <button class="bar-seg" type="button" data-size="normal" aria-label="글자 보통" title="글자 보통"><span style="height:13px"></span></button>
-        <button class="bar-seg" type="button" data-size="large" aria-label="글자 크게" title="글자 크게"><span style="height:18px"></span></button>
+      <div class="font-slider-wrap" title="글자 크기 조절">
+        <span class="slider-label small" aria-hidden="true">가</span>
+        <input type="range" class="font-slider" id="fontSlider" min="0" max="2" step="1" value="1" aria-label="글자 크기 조절">
+        <span class="slider-label large" aria-hidden="true">가</span>
       </div>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="다크모드 전환">🌙</button>
     </div>
@@ -469,21 +484,16 @@
     var fontSizes = ["small", "normal", "large"];
     var fontCur = localStorage.getItem(FONT_KEY) || "normal";
     if (fontSizes.indexOf(fontCur) === -1) fontCur = "normal";
-    var fontBtns = document.querySelectorAll(".bar-seg");
+    var fontSlider = document.getElementById("fontSlider");
     function applyFont() {
       if (fontCur === "normal") root.removeAttribute("data-fontsize");
       else root.setAttribute("data-fontsize", fontCur);
-      var curIdx = fontSizes.indexOf(fontCur);
-      fontBtns.forEach(function (b) {
-        b.classList.toggle("active", fontSizes.indexOf(b.dataset.size) <= curIdx);
-      });
+      fontSlider.value = fontSizes.indexOf(fontCur);
     }
-    fontBtns.forEach(function (b) {
-      b.addEventListener("click", function () {
-        fontCur = b.dataset.size;
-        localStorage.setItem(FONT_KEY, fontCur);
-        applyFont();
-      });
+    fontSlider.addEventListener("input", function () {
+      fontCur = fontSizes[Number(fontSlider.value)];
+      localStorage.setItem(FONT_KEY, fontCur);
+      applyFont();
     });
     applyFont();
   })();
