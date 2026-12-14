@@ -210,6 +210,27 @@
   a.note-link h3 { color: var(--text); }
   a.note-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+  /* 응원하기 버튼 */
+  .cheer-btn {
+    margin-top: 14px;
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--line); background: var(--accent-soft);
+    color: var(--accent); font-size: 0.8125rem; font-weight: 700;
+    font-family: inherit;
+    padding: 8px 14px; border-radius: 99px; cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.1s;
+  }
+  .cheer-btn:hover { border-color: var(--accent); }
+  .cheer-btn:active { transform: scale(0.95); }
+  .cheer-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .cheer-btn.cheered { background: var(--accent); color: #fff; border-color: var(--accent); cursor: default; }
+  .cheer-count {
+    background: var(--surface); color: var(--accent);
+    border-radius: 99px; padding: 1px 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .cheer-btn.cheered .cheer-count { background: rgba(255, 255, 255, 0.25); color: #fff; }
+
   /* 소개 링크 */
   .links { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 18px; }
   .hero .links { justify-content: center; }
@@ -452,6 +473,10 @@
           <h3>개인 작업 노트</h3>
           <p class="meta">진행 중</p>
           <p>GitHub Pages로 만든 나만의 작업 공간. 공부 기록과 약력, 방명록을 한 페이지에서 관리.</p>
+          <button class="cheer-btn" id="cheerBtn" type="button" aria-label="이 사이트 응원하기">
+            <span id="cheerLabel">👏 응원하기</span>
+            <span class="cheer-count" id="cheerCount"></span>
+          </button>
         </article>
         <a class="note note-link" href="galaxy-raid.html">
           <h3>갤럭시 레이드 🚀</h3>
@@ -540,6 +565,54 @@
       applyFont();
     });
     applyFont();
+
+    // 응원하기 (외부 카운터 + 로컬 백업)
+    var cheerBtn = document.getElementById("cheerBtn");
+    var cheerLabel = document.getElementById("cheerLabel");
+    var cheerCount = document.getElementById("cheerCount");
+    var CHEERED_KEY = "worknote.cheered";
+    var COUNT_KEY = "worknote.cheerCount";
+    var CHEER_API = "https://abacus.jasoncameron.dev";
+    var CHEER_NS = "jihye2065.github.io";
+    var CHEER_CK = "cheer-portfolio";
+
+    function setCheerCount(n) {
+      cheerCount.textContent = n;
+      localStorage.setItem(COUNT_KEY, String(n));
+    }
+    function markCheered() {
+      cheerBtn.classList.add("cheered");
+      cheerLabel.textContent = "👏 응원했어요";
+    }
+    var cachedCount = localStorage.getItem(COUNT_KEY);
+    if (cachedCount !== null) cheerCount.textContent = cachedCount;
+    fetch(CHEER_API + "/get/" + CHEER_NS + "/" + CHEER_CK)
+      .then(function (r) { return r.json(); })
+      .then(function (d) { setCheerCount(d.value); })
+      .catch(function () {});
+    if (localStorage.getItem(CHEERED_KEY)) markCheered();
+    cheerBtn.addEventListener("click", function () {
+      if (localStorage.getItem(CHEERED_KEY)) return;
+      localStorage.setItem(CHEERED_KEY, "1");
+      markCheered();
+      setCheerCount((parseInt(cheerCount.textContent, 10) || 0) + 1);
+      fetch(CHEER_API + "/hit/" + CHEER_NS + "/" + CHEER_CK)
+        .then(function (r) { return r.json(); })
+        .then(function (d) { setCheerCount(d.value); })
+        .catch(function () {});
+    });
+
+    // 맨 위로 가기
+    var toTop = document.getElementById("toTop");
+    function onScroll() {
+      toTop.classList.toggle("visible", window.scrollY > 300);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    toTop.addEventListener("click", function () {
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    });
   })();
 </script>
 </body>
